@@ -6,6 +6,7 @@
 
   var A = window.RadarApp;
   var DATA = window.RADAR;
+  var SIM = window.RadarSim;
   var bySlug = {};
   DATA.rows.forEach(function (r) { bySlug[r.slug] = r; });
 
@@ -111,7 +112,41 @@
           ? ' The take covers the costs at the low end, but with little to spare.'
           : ' The take does not cover the plan\u2019s costs at the low end.');
     netting.appendChild(verdictLine);
+    if (SIM.isActive()) {
+      var eff = SIM.effective(row);
+      var simLine = A.el('p', { class: 'verdict-line' },
+        A.el('span', { class: 'verdict verdict-' + eff.verdict.toLowerCase() }, eff.verdict),
+        ' At your what-if settings (' +
+          (SIM.state.capital === null ? 'the plan\u2019s own capital' : A.fmtMoney(SIM.state.capital) + ' of capital') +
+          ', a ' + SIM.state.share + '% airdrop share) this plan nets ' + A.fmtMoney(eff.net_usd) + '.');
+      netting.appendChild(simLine);
+    }
     drawer.appendChild(netting);
+
+    drawer.appendChild(A.el('h3', null, 'What the plan nets at other sizes'));
+    var sens = A.el('table', { class: 'sens' });
+    var sHead = A.el('tr', null, A.el('th', null, 'Capital \\ share'));
+    SIM.SHARES.forEach(function (s) { sHead.appendChild(A.el('th', { class: 'num' }, s + '%')); });
+    sens.appendChild(A.el('thead', null, sHead));
+    var sBody = A.el('tbody', null);
+    SIM.CAPITALS.forEach(function (cap) {
+      var tr = A.el('tr', null, A.el('td', { class: 'cap' }, A.fmtMoney(cap)));
+      SIM.SHARES.forEach(function (s) {
+        var cell = SIM.planAt(row, cap, s);
+        var cls = 'num sens-' + cell.verdict.toLowerCase();
+        if (SIM.state.capital === cap && SIM.state.share === s) cls += ' sel';
+        tr.appendChild(A.el('td', { class: cls }, A.fmtMoney(cell.net_usd)));
+      });
+      sBody.appendChild(tr);
+    });
+    sens.appendChild(sBody);
+    drawer.appendChild(sens);
+    drawer.appendChild(A.el('p', { class: 'honest' },
+      'Each cell re-nets this row\u2019s own plan at that capital and that airdrop share: the take ' +
+      'scales with both, the yield forgone scales with capital, the plan\u2019s gas does not move. ' +
+      'The board\u2019s published net above is the same computation at the plan\u2019s own ' +
+      A.fmtMoney(plan.deployed_usd) + ' and a 10% share. Real allocations tier and cap, so read ' +
+      'the far corner as a direction, not a promise.'));
 
     drawer.appendChild(A.el('h3', null, 'Chains'));
     var chips = A.el('div', { class: 'chips' });

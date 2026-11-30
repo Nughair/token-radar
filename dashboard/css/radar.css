@@ -246,3 +246,62 @@ td.name small.flag-note { color: var(--amber); }
 .drawer .honest { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line-soft); padding-top: 12px; margin-top: 18px; }
 
 .foot { color: var(--faint); font-size: 13px; padding: 2px 4px 34px; max-width: 900px; }
+
+/* Hero ----------------------------------------------------------------------- */
+
+.hero-lede { font-size: 16.5px; line-height: 1.55; margin: 2px 0 12px; max-width: 1020px; }
+.hero-stats { margin: 12px 0 6px; }
+.hero-stats .stat { min-width: 150px; padding: 11px 16px 9px; }
+.hero-stats .stat b { font-size: 27px; }
+.best-line {
+  border-left: 3px solid var(--amber);
+  background: var(--panel-deep);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 10px 0 4px;
+  font-size: 15px;
+  max-width: 1020px;
+}
+.best-line b { color: var(--amber); }
+
+/* What-if controls ------------------------------------------------------------- */
+
+.simbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sim-note { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 13px; }
+.sim-note.on { color: var(--amber); font-weight: 600; }
+.sim-static { flex-basis: 100%; margin: -4px 0 0; color: var(--faint); font-size: 12.5px; max-width: 1060px; }
+td.num.sim { color: var(--amber); }
+
+/* Sensitivity table (detail drawer) --------------------------------------------- */
+
+.sens { margin-top: 2px; }
+.sens th, .sens td { padding: 6px 8px; font-size: 13.5px; }
+.sens td.cap { color: var(--muted); font-weight: 600; }
+.sens td.sens-farm { color: var(--green); }
+.sens td.sens-thin { color: var(--amber); }
+.sens td.sens-skip { color: var(--red); }
+.sens td.sel { outline: 1px solid var(--teal); outline-offset: -1px; border-radius: 4px; }
+
+/* Narrow screens ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  main, .masthead { padding: 0 14px; }
+  .masthead h1 { font-size: 27px; }
+  .brand-mark { width: 42px; height: 42px; }
+  .card { padding: 14px 14px 10px; }
+  .hero-stats .stat { min-width: calc(50% - 12px); flex: 1 1 40%; }
+  .hero-stats .stat b { font-size: 23px; }
+  .stats .stat { min-width: calc(50% - 12px); }
+  .field input { width: 168px; }
+  .drawer { padding: 18px 16px 26px; }
+  .drawer h2 { font-size: 21px; }
+  .fig b { font-size: 15.5px; }
+}

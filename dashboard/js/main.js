@@ -9,6 +9,8 @@
   if (!window.RADAR) return;
 
   A.panels.renderStats();
+  A.panels.renderHero();
+  window.RadarSim.init(function () { A.board.refresh(); });
   A.board.init(function (slug) {
     history.replaceState(null, '', '#detail=' + encodeURIComponent(slug));
     A.detail.open(slug);

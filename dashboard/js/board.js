@@ -5,17 +5,21 @@
 
   var A = window.RadarApp;
   var DATA = window.RADAR;
+  var SIM = window.RadarSim;
   var state = { q: '', status: 'all', category: 'all', chain: 'all', verdict: 'all', sort: 'rank', dir: 1 };
   var onSelect = function () {};
 
   var VERDICT_ORDER = { FARM: 0, THIN: 1, SKIP: 2 };
+
+  // The plan a row displays right now: its published plan, or the live what-if re-netting.
+  function shown(row) { return SIM.effective(row); }
 
   function matches(row) {
     if (state.status === 'watchlist' && !row.on_watchlist) return false;
     if (state.status === 'early' && row.on_watchlist) return false;
     if (state.category !== 'all' && (row.category || 'Uncategorised') !== state.category) return false;
     if (state.chain !== 'all' && row.chains.indexOf(state.chain) === -1) return false;
-    if (state.verdict !== 'all' && row.plan.verdict !== state.verdict) return false;
+    if (state.verdict !== 'all' && shown(row).verdict !== state.verdict) return false;
     if (state.q) {
       var hay = (row.name + ' ' + row.slug + ' ' + (row.category || '')).toLowerCase();
       if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
@@ -30,8 +34,8 @@
     change: function (r) { return r.change_7d === null ? -Infinity : r.change_7d; },
     age: function (r) { return r.age_days === null ? -1 : r.age_days; },
     implied: function (r) { return r.implied_value_usd; },
-    net: function (r) { return r.plan.net_usd; },
-    verdict: function (r) { return VERDICT_ORDER[r.plan.verdict]; },
+    net: function (r) { return shown(r).net_usd; },
+    verdict: function (r) { return VERDICT_ORDER[shown(r).verdict]; },
   };
 
   function visibleRows() {
@@ -56,6 +60,7 @@
     }
     var impliedCell = A.el('td', { class: 'num implied' }, A.fmtUsd(row.implied_value_usd),
       A.el('small', { class: 'band' }, 'band ' + A.fmtUsd(row.band_low_usd) + ' – ' + A.fmtUsd(row.band_high_usd)));
+    var plan = shown(row);
     var tr = A.el('tr', { onclick: function () { onSelect(row.slug); } },
       A.el('td', { class: 'rank num' }, String(row.rank)),
       nameCell,
@@ -65,8 +70,8 @@
       A.el('td', { class: 'num' }, A.fmtAge(row.age_days)),
       A.el('td', { class: 'num' }, String(row.chains.length)),
       impliedCell,
-      A.el('td', { class: 'num ' + (row.plan.net_usd >= 0 ? 'pos' : 'neg') }, A.fmtSigned(row.plan.net_usd)),
-      A.el('td', null, A.el('span', { class: 'verdict verdict-' + row.plan.verdict.toLowerCase() }, row.plan.verdict)));
+      A.el('td', { class: 'num ' + (plan.net_usd >= 0 ? 'pos' : 'neg') + (SIM.isActive() ? ' sim' : '') }, A.fmtSigned(plan.net_usd)),
+      A.el('td', null, A.el('span', { class: 'verdict verdict-' + plan.verdict.toLowerCase() }, plan.verdict)));
     return tr;
   }
 
@@ -105,10 +110,10 @@
     document.getElementById('category').addEventListener('change', function (e) { state.category = e.target.value; render(); });
     document.getElementById('chain').addEventListener('change', function (e) { state.chain = e.target.value; render(); });
     document.getElementById('verdict').addEventListener('change', function (e) { state.verdict = e.target.value; render(); });
-    document.querySelectorAll('.segmented button').forEach(function (btn) {
+    document.querySelectorAll('#status-group button').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.status = btn.getAttribute('data-status');
-        document.querySelectorAll('.segmented button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        document.querySelectorAll('#status-group button').forEach(function (b) { b.classList.toggle('on', b === btn); });
         render();
       });
     });
@@ -126,7 +131,7 @@
   // Apply a partial state from the URL hash (used for deep links and the screenshots).
   function setState(patch) {
     for (var k in patch) state[k] = patch[k];
-    document.querySelectorAll('.segmented button').forEach(function (b) {
+    document.querySelectorAll('#status-group button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-status') === state.status);
     });
     var cat = document.getElementById('category');
@@ -138,5 +143,5 @@
     render();
   }
 
-  A.board = { init: init, setState: setState };
+  A.board = { init: init, setState: setState, refresh: render };
 })();

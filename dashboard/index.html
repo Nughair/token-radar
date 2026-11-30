@@ -27,9 +27,35 @@
 </header>
 
 <main>
+  <section class="card hero" id="hero" aria-label="The board in five seconds">
+    <h2>The board in five seconds</h2>
+    <div id="hero-body"></div>
+  </section>
+
   <section class="card" aria-label="The ranked board">
+    <div class="simbar">
+      <div class="field">Your capital per farm
+        <div class="segmented" id="capital-group" role="group" aria-label="Capital per farm">
+          <button type="button" data-capital="own" class="on">Plan&rsquo;s own</button>
+          <button type="button" data-capital="100">$100</button>
+          <button type="button" data-capital="500">$500</button>
+          <button type="button" data-capital="1000">$1K</button>
+          <button type="button" data-capital="10000">$10K</button>
+          <button type="button" data-capital="100000">$100K</button>
+        </div>
+      </div>
+      <div class="field">Airdrop share of the launch
+        <div class="segmented" id="share-group" role="group" aria-label="Airdrop share of the launch">
+          <button type="button" data-share="5">5%</button>
+          <button type="button" data-share="10" class="on">10%</button>
+          <button type="button" data-share="20">20%</button>
+        </div>
+      </div>
+      <p class="sim-note" id="sim-note"></p>
+      <p class="sim-static">The nets and verdicts re-run live at your settings: the take scales with your capital and with the airdrop&rsquo;s share of the launch, the yield forgone scales with capital, and the plan&rsquo;s gas does not move &mdash; gas is charged per wallet, not per dollar. The published board is the &ldquo;Plan&rsquo;s own&rdquo; capital at a 10% share, where the model&rsquo;s stated 0.02% wallet share sits.</p>
+    </div>
     <div class="toolbar">
-      <div class="segmented" role="group" aria-label="Board segment">
+      <div class="segmented" id="status-group" role="group" aria-label="Board segment">
         <button type="button" data-status="all" class="on">All ranked</button>
         <button type="button" data-status="watchlist">Watchlist</button>
         <button type="button" data-status="early">Early finds</button>
@@ -98,6 +124,7 @@
 
 <script src="../data.js"></script>
 <script src="js/format.js"></script>
+<script src="js/sim.js"></script>
 <script src="js/board.js"></script>
 <script src="js/detail.js"></script>
 <script src="js/live.js"></script>

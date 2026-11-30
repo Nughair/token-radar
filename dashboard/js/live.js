@@ -29,6 +29,50 @@
     return A.el('div', { class: 'factor' }, A.el('h3', null, title), A.el('p', null, body));
   }
 
+  // The hero: the whole board in five seconds — what it is, the formula it stands on,
+  // the blind test that prices its honesty, and the best rate on the watchlist.
+  function renderHero() {
+    var s = DATA.stats;
+    var c = DATA.constants;
+    var fit = DATA.fit;
+    var bt = DATA.backtest;
+    var host = document.getElementById('hero-body');
+    host.appendChild(A.el('p', { class: 'hero-lede' },
+      s.board_rows + ' protocols that record no token yet, ranked by what a launch would be worth ' +
+      'if their record stayed as it is — each with a farm plan whose gas and forgone yield are ' +
+      'charged before its verdict is given. One fitted curve prices every row, and one blind ' +
+      'test, printed here, says how far that curve has been wrong before.'));
+    host.appendChild(A.el('p', { class: 'formula' },
+      'Implied value = ', A.el('b', null, '$' + fit.base_usd + ' × TVL^' + fit.slope.toFixed(2)),
+      ' × ', A.el('b', null, 'category offset'), ' × ', A.el('b', null, 'momentum'),
+      ' × ', A.el('b', null, 'track record'), ' × ', A.el('b', null, 'breadth')));
+    var tiles = A.el('div', { class: 'stats hero-stats' });
+    tiles.appendChild(stat(String(s.board_rows), 'ranked by implied value', 'hot'));
+    tiles.appendChild(stat(s.watchlist_rows + ' / ' + s.watchlist_size, 'watchlist covered', 'watch'));
+    tiles.appendChild(stat(s.verdicts.FARM + ' · ' + s.verdicts.THIN + ' · ' + s.verdicts.SKIP, 'FARM · THIN · SKIP verdicts'));
+    tiles.appendChild(stat('×' + bt.median_multiple.toFixed(2), 'median blind-test error'));
+    tiles.appendChild(stat(bt.within_2x_pct + '%', 'of ' + bt.n + ' launches priced within ×2'));
+    host.appendChild(tiles);
+
+    // The best net per hour of holding on the watchlist. A plan's hold is not a stored
+    // figure, but the netting implies it: hurdle = deployed x T-bill rate x hold / 365.
+    var best = null;
+    DATA.rows.forEach(function (r) {
+      if (!r.on_watchlist || !(r.plan.hurdle_usd > 0) || !(r.plan.deployed_usd > 0)) return;
+      var holdDays = (r.plan.hurdle_usd / (r.plan.deployed_usd * c.tbill_rate)) * 365;
+      var perHour = r.plan.net_usd / (holdDays * 24);
+      if (best === null || perHour > best.perHour) best = { row: r, perHour: perHour, holdDays: holdDays };
+    });
+    if (best !== null) {
+      host.appendChild(A.el('p', { class: 'best-line' },
+        'Best rate on the watchlist: ', A.el('b', null, best.row.name), ' nets ',
+        A.el('b', null, '$' + best.perHour.toFixed(2) + ' for every hour'),
+        ' its plan\u2019s capital sits deployed — ' + A.fmtMoney(best.row.plan.net_usd) +
+        ' over a ' + Math.round(best.holdDays) + '-day hold, at the band\u2019s low end. ' +
+        'Click its row for the workings.'));
+    }
+  }
+
   function renderModel() {
     var s = DATA.stats;
     var c = DATA.constants;
@@ -166,5 +210,5 @@
     });
   }
 
-  A.panels = { renderStats: renderStats, renderModel: renderModel, renderLive: renderLive };
+  A.panels = { renderStats: renderStats, renderHero: renderHero, renderModel: renderModel, renderLive: renderLive };
 })();

@@ -649,9 +649,12 @@ function coreAction(p: SnapshotProtocol, capital: number, chain: string): string
 const money = (n: number): string => `$${Math.round(n).toLocaleString('en-US')}`;
 
 /**
- * One protocol's farm plan: six steps, each an action with its cost and its time,
+ * One protocol's farm plan: eight steps, each an action with its cost and its time,
  * parameterised by the protocol's own chains, category, size and age — and the plan's
- * economics, netted against the launch's band-low value.
+ * economics, netted against the launch's band-low value. The last two steps state the
+ * netting and then the economics in one line: the launch value the plan breaks even
+ * at, read against the row's own band. The text is presentation; every figure the
+ * netting computes is unchanged by it.
  */
 export function farmPlan(p: SnapshotProtocol, age: number | null, implied: number, band: number, model: ModelConstants = MODEL): { steps: string[]; economics: PlanEconomics } {
   const chain = p.chains[0] ?? 'Ethereum';
@@ -671,6 +674,7 @@ export function farmPlan(p: SnapshotProtocol, age: number | null, implied: numbe
   }
   steps.push(`Stay active every week: make one small qualifying action - a top-up, a swap, a borrow adjustment or a vote - in each week of the window, because one-off wallets are the first thing snapshot filters remove. Cost: ${gasFor(chain)} a week. Time: 10 minutes a week.`);
   steps.push(`Hold for at least ${hold} days without withdrawing below half the position: aged balances are the signal that survives sybil filters, and ${p.name} has run ${ageText} with no token recorded, so aged activity is what a launch would reward. Cost: the $${capital} stays in the protocol and carries its smart-contract risk. Time: ${hold} days.`);
+  steps.push(`If ${p.name} launches, claim only from the protocol's official link — the one its own site and verified channels publish — and check the contract address against the site before signing anything. Cost: $0 to claim: never pay a fee, a 'verification' deposit or anyone who offers to release an allocation for you; a page that asks is a scam. Time: 10 minutes, once, if a launch happens.`);
 
   // The netting: the plan's own figures, charged against the launch at its band's low end.
   const g1 = gasUsd(chain);
@@ -689,6 +693,21 @@ export function farmPlan(p: SnapshotProtocol, age: number | null, implied: numbe
       : 'the take does not cover the plan’s costs even before risk, so the plan is not worth its gas at the low end';
   steps.push(
     `Read the netting before committing: at the band's low end (${money(bandLow)}) a qualifying wallet's expected take is ${money(take)} — the model's stated ${(model.wallet_share * 100).toFixed(2)}% share — against ${money(cash)} of plan costs and ${money(hurdle)} of yield forgone on the ${money(deployed)} deployed: net ${money(net)}, verdict ${verdict}, because ${verdictText}. Cost: nothing further. Time: 5 minutes, once.`,
+  );
+  // The economics in one line, from the same figures the netting just printed: the launch
+  // value at which the take first covers the whole cost, set against the row's own band.
+  const breakEven = (cash + hurdle) / model.wallet_share;
+  const bandHigh = implied * band;
+  const cover = take / (cash + hurdle);
+  const coverText = cover >= 10 ? String(Math.round(cover)) : cover.toFixed(1);
+  steps.push(
+    verdict === 'FARM'
+      ? `The economics in one line: this plan pays from ${money(breakEven)} of launch value, far under the band's low end of ${money(bandLow)} — at the low end the take already covers the whole cost ${coverText}× over, and every dollar of launch value above break-even adds the stated share to the take.`
+      : verdict === 'THIN'
+        ? `The economics in one line: this plan pays from ${money(breakEven)} of launch value, below the band's low end of ${money(bandLow)} — it covers its costs at the low end but keeps almost nothing, so it only earns real money if the launch lands well inside the band.`
+        : breakEven > bandHigh
+          ? `The economics in one line: this plan never beats a T-bill inside the band — it would take a launch worth ${money(breakEven)} to cover its costs, above even the band's high end of ${money(bandHigh)}, so the same capital in Treasury bills finishes ahead at every value the model allows.`
+          : `The economics in one line: this plan pays only from ${money(breakEven)} of launch value — above the band's low end of ${money(bandLow)} — so at the value the radar actually expects, the take leaves the plan's costs unpaid; it needs the launch to land in the band's upper reaches.`,
   );
   const economics: PlanEconomics = {
     capital_usd: capital,
